@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Formula ისწავლე კონტენტის შექმნა</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700;800;900&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep:     #09090a;
+            --bg-card:     #101012;
+            --bg-elevated: #17171b;
+            --bg-hover:    #1f1f24;
+            --text-primary:   #f0ede6;
+            --text-secondary: #868688;
+            --text-muted:     #4a4a4e;
+            --accent:         #c9983c;
+            --accent-bright:  #d4a853;
+            --accent-glow:    rgba(201,152,60,0.18);
+            --accent-hover:   #e0bb6a;
+            --border:         #1b1b1f;
+            --border-light:   #272730;
+            --font-ka: 'Noto Sans Georgian', sans-serif;
+            --font-en: 'Inter', sans-serif;
+        }
+
+        html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-ka);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ═══ UTILITIES ═══ */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .accent { color: var(--accent-bright); }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+        /* ═══ NAV ═══ */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 18px 0;
+            background: rgba(9,9,10,0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+        nav.scrolled { border-bottom-color: var(--border); }
+        nav .container { display: flex; align-items: center; justify-content: space-between; }
+        .nav-logo {
+            font-weight: 800; font-size: 17px; letter-spacing: -0.4px;
+            color: var(--text-primary); text-decoration: none;
+        }
+        .nav-logo span { color: var(--accent-bright); }
+        .nav-cta {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 22px;
+            background: var(--accent-bright);
+            color: var(--bg-deep);
+            font-family: var(--font-ka); font-weight: 700; font-size: 13px;
+            border: none; border-radius: 8px; cursor: pointer; text-decoration: none;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .nav-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+        /* ═══ HERO ═══ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            padding: 96px 0 32px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; top: -80px; right: -100px;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle at 60% 30%, var(--accent-glow) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero-grid {
+            display: grid; grid-template-columns: 1fr 400px;
+            gap: 64px; align-items: center;
+            width: 100%;
+        }
+        .hero > .container { width: 100%; }
+        .hero-content { position: relative; z-index: 1; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 5px 14px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            border-radius: 100px;
+            font-size: 12px; color: var(--text-secondary);
+            margin-bottom: 32px; font-family: var(--font-en);
+            letter-spacing: 0.02em;
+        }
+        .hero-badge-dot {
+            width: 6px; height: 6px;
+            background: #34c759; border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        .hero h1 {
+            font-size: clamp(38px, 4.5vw, 58px);
+            font-weight: 900; line-height: 1.08;
+            letter-spacing: -1.5px; margin-bottom: 24px;
+        }
+        .hero h1 .line-accent { display: block; color: var(--accent-bright); }
+        .hero-sub {
+            font-size: 17px; color: var(--text-secondary);
+            line-height: 1.75; margin-bottom: 44px; max-width: 460px;
+        }
+        .hero-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 15px 34px;
+            background: var(--accent-bright); color: var(--bg-deep);
+            font-family: var(--font-ka); font-weight: 700; font-size: 15px;
+            border: none; border-radius: 10px; cursor: pointer; text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 0 32px var(--accent-glow), 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 8px 40px var(--accent-glow); }
+
+        .btn-secondary {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 15px 30px;
+            background: transparent; color: var(--text-primary);
+            font-family: var(--font-ka); font-weight: 500; font-size: 15px;
+            border: 1px solid var(--border-light); border-radius: 10px;
+            cursor: pointer; text-decoration: none; transition: all 0.2s;
+        }
+        .btn-secondary:hover { border-color: var(--text-muted); background: var(--bg-elevated); }
+
+        /* ═══ HERO VISUAL — PORTRAIT ═══ */
+        .hero-visual { position: relative; z-index: 1; }
+
+        .portrait-wrap {
+            position: relative;
+            width: 100%;
+            height: min(calc(100vh - 120px), 580px);
+            border-radius: 24px;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            box-shadow: 0 0 60px var(--accent-glow), 0 32px 80px rgba(0,0,0,0.6);
+        }
+
+        /* Real photo fills portrait containers */
+        .portrait-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        /* Gold top line accent */
+        .portrait-wrap::before {
+            content: '';
+            position: absolute; top: 0; left: 32px; right: 32px; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+            z-index: 2;
+        }
+
+        /* Placeholder person silhouette */
+        .portrait-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(160deg, #16161a 0%, #0c0c0f 100%);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-end;
+        }
+
+        .portrait-silhouette {
+            width: 68%; opacity: 0.12;
+            margin-bottom: -2px;
+        }
+
+        /* Gradient overlay at bottom */
+        .portrait-gradient {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 55%;
+            background: linear-gradient(to top, var(--bg-deep) 0%, transparent 100%);
+            z-index: 1;
+        }
+
+        /* Gold glow orb behind silhouette */
+        .portrait-glow {
+            position: absolute;
+            bottom: 30%; left: 50%; transform: translateX(-50%);
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Floating stats card at bottom of portrait */
+        .portrait-stats {
+            position: absolute; bottom: 20px; left: 16px; right: 16px;
+            z-index: 3;
+            background: rgba(10,10,12,0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .portrait-stats-name {
+            font-size: 15px; font-weight: 700; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .portrait-stats-name::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-light);
+        }
+
+        .portrait-stats-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        }
+
+        .portrait-stat {
+            text-align: center;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 12px 8px;
+        }
+
+        .portrait-stat-num {
+            font-size: 22px; font-weight: 800;
+            font-family: var(--font-en); color: var(--text-primary);
+            line-height: 1; margin-bottom: 4px;
+        }
+
+        .portrait-stat-num .a { color: var(--accent-bright); }
+
+        .portrait-stat-label {
+            font-size: 11px; color: var(--text-muted);
+        }
+
+        .portrait-platforms {
+            position: absolute; top: 16px; left: 16px; z-index: 3;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+
+        .portrait-platform-tag {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 5px 12px;
+            background: rgba(10,10,12,0.80);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 11px; color: var(--text-secondary);
+            font-family: var(--font-en);
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .portrait-platform-tag:hover {
+            border-color: var(--accent-bright);
+            color: var(--accent-bright);
+        }
+
+        /* ═══ PROOF BAR ═══ */
+        .proof-bar {
+            padding: 44px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .proof-bar .container {
+            display: flex; align-items: center;
+            justify-content: center; gap: 48px; flex-wrap: wrap;
+        }
+        .proof-item {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 14px; color: var(--text-secondary);
+        }
+        .proof-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .proof-icon svg { width: 18px; height: 18px; color: var(--accent-bright); }
+        .proof-item strong { color: var(--text-primary); font-family: var(--font-en); }
+
+        /* ═══ VIDEO SECTION ═══ */
+        .video-section {
+            padding: 96px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-section::before {
+            content: '';
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 800px; height: 400px;
+            background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .video-section-header {
+            text-align: center; margin-bottom: 48px;
+        }
+
+        .video-section-header .section-label {
+            margin-bottom: 12px;
+        }
+
+        .video-section-title {
+            font-size: clamp(26px, 3vw, 38px);
+            font-weight: 800; letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .video-section-sub {
+            margin-top: 12px;
+            font-size: 15px; color: var(--text-secondary);
+        }
+
+        .video-outer {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 80px var(--accent-glow), 0 40px 100px rgba(0,0,0,0.7);
+        }
+
+        .video-placeholder {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* Film grain overlay */
+        .video-placeholder::after {
+            content: '';
+            position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            background-size: 200px;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Dark vignette */
+        .video-bg {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at center, #181820 0%, #09090a 80%);
+        }
+
+        /* Horizontal scan lines — gives it that screen feel */
+        .video-scanlines {
+            position: absolute; inset: 0;
+            background-image: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 3px,
+                rgba(0,0,0,0.08) 3px,
+                rgba(0,0,0,0.08) 4px
+            );
+            z-index: 1; pointer-events: none;
+        }
+
+        /* Gold center glow */
+        .video-glow {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(201,152,60,0.12) 0%, transparent 70%);
+            z-index: 2; pointer-events: none;
+        }
+
+        .video-play-btn {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 80px; height: 80px;
+            background: var(--accent-bright);
+            border: none; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 3;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            box-shadow: 0 0 40px rgba(201,152,60,0.5), 0 8px 32px rgba(0,0,0,0.5);
+        }
+        .video-play-btn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 60px rgba(201,152,60,0.7), 0 12px 40px rgba(0,0,0,0.5);
+            background: var(--accent-hover);
+        }
+        .video-play-btn svg {
+            width: 28px; height: 28px;
+            fill: var(--bg-deep);
+            margin-left: 4px; /* optical centering for play triangle */
+        }
+
+        /* Corner watermark style label */
+        .video-label {
+            position: absolute; bottom: 24px; left: 28px;
+            z-index: 3;
+            font-family: var(--font-en);
+            font-size: 12px; font-weight: 500;
+            color: rgba(240,237,230,0.5);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .video-duration-badge {
+            position: absolute; bottom: 24px; right: 28px;
+            z-index: 3;
+            padding: 4px 12px;
+            background: rgba(10,10,12,0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-family: var(--font-en);
+            font-size: 12px; color: var(--text-secondary);
+        }
+
+        /* Video modal */
+        .video-modal {
+            display: none;
+            position: fixed; inset: 0; z-index: 1000;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            align-items: center; justify-content: center;
+            padding: 24px;
+        }
+        .video-modal.open { display: flex; }
+        .video-modal-inner {
+            width: 100%; max-width: 900px;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 16px; overflow: hidden;
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+        .video-modal-inner iframe {
+            width: 100%; height: 100%; border: none;
+        }
+        .video-modal-close {
+            position: absolute; top: -44px; right: 0;
+            background: none; border: none; cursor: pointer;
+            color: var(--text-secondary); font-size: 14px;
+            font-family: var(--font-en);
+            display: flex; align-items: center; gap: 6px;
+            transition: color 0.2s;
+        }
+        .video-modal-close:hover { color: var(--text-primary); }
+        .video-modal-close svg { width: 16px; height: 16px; stroke: currentColor; }
+
+        /* ═══ SECTION SHARED ═══ */
+        .section-label {
+            font-size: 11px; font-family: var(--font-en);
+            text-transform: uppercase; letter-spacing: 3px;
+            color: var(--accent-bright); margin-bottom: 14px;
+        }
+        .section-title {
+            font-size: clamp(26px, 3.2vw, 40px);
+            font-weight: 800; line-height: 1.18;
+            margin-bottom: 20px; letter-spacing: -0.5px;
+        }
+
+        /* ═══ PROBLEM / SOLUTION ═══ */
+        .problem-section { padding: 96px 0; }
+        .problem-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 64px; margin-top: 56px;
+        }
+        .pain-list { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+        .pain-list li {
+            display: flex; gap: 14px; align-items: flex-start;
+            font-size: 15px; color: var(--text-secondary); line-height: 1.6;
+        }
+        .pain-icon {
+            flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; margin-top: 2px; font-weight: 700;
+        }
+        .pain-icon.bad { background: rgba(255,59,48,0.12); color: #ff453a; }
+        .pain-icon.good { background: rgba(52,199,89,0.12); color: #34c759; }
+
+        /* ═══ MODULES ═══ */
+        .modules-section { padding: 96px 0; }
+        .modules-section .section-title,
+        .modules-section .section-label { text-align: center; }
+        .section-subtitle {
+            text-align: center; color: var(--text-secondary);
+            font-size: 16px; max-width: 520px; margin: 0 auto 56px;
+        }
+        .modules-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px;
+            border-radius: 20px; overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .module-card {
+            background: var(--bg-card);
+            padding: 36px 32px;
+            position: relative; overflow: hidden;
+            transition: background 0.2s;
+            border-bottom: 1px solid var(--border);
+        }
+        .module-card:nth-child(odd) { border-right: 1px solid var(--border); }
+        .module-card:hover { background: var(--bg-elevated); }
+
+        /* Accent left border on hover */
+        .module-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; bottom: 0; width: 2px;
+            background: var(--accent-bright);
+            transform: scaleY(0); transform-origin: bottom;
+            transition: transform 0.25s;
+        }
+        .module-card:hover::before { transform: scaleY(1); }
+
+        .module-number {
+            font-family: var(--font-en); font-size: 52px; font-weight: 800;
+            color: transparent; -webkit-text-stroke: 1px var(--border-light);
+            position: absolute; top: 12px; right: 20px; line-height: 1;
+        }
+        .module-icon {
+            width: 42px; height: 42px; border-radius: 10px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(201,152,60,0.3);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 18px;
+        }
+        .module-icon svg { width: 20px; height: 20px; stroke: var(--accent-bright); fill: none; }
+        .module-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+        .module-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+        .module-topics { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .module-tag {
+            padding: 3px 10px; background: var(--bg-deep);
+            border: 1px solid var(--border);
+            border-radius: 5px; font-size: 11px; color: var(--text-muted);
+            font-family: var(--font-en);
+        }
+
+        /* ═══ RESULTS ═══ */
+        .results-section {
+            padding: 96px 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .results-section .section-label,
+        .results-section .section-title { text-align: center; }
+        .results-highlight {
+            text-align: center; max-width: 580px; margin: 0 auto 56px;
+            font-size: 16px; color: var(--text-secondary);
+        }
+        .results-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+        }
+        .result-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 32px; text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative; overflow: hidden;
+        }
+        .result-card::before {
+            content: '';
+            position: absolute; top: -1px; left: 30%; right: 30%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+        }
+        .result-card:hover { transform: translateY(-4px); border-color: var(--border-light); }
+        .result-stat {
+            font-size: 44px; font-weight: 800;
+            font-family: var(--font-en); color: var(--accent-bright);
+            margin-bottom: 8px; line-height: 1.15;
+            padding-top: 4px; overflow: visible;
+        }
+        .result-desc { font-size: 14px; color: var(--text-secondary); }
+
+        /* ═══ INSTRUCTOR ═══ */
+        .instructor-section { padding: 140px 0 96px; }
+        .instructor-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 64px; align-items: start;
+        }
+
+        /* Tall portrait for instructor */
+        .instructor-portrait {
+            position: relative;
+            width: 100%; max-width: 340px;
+            aspect-ratio: 3 / 4;
+            margin: 0 auto;
+            justify-self: center;
+            border-radius: 20px; overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            box-shadow: 0 0 40px var(--accent-glow), 0 24px 60px rgba(0,0,0,0.5);
+            flex-shrink: 0;
+        }
+        .instructor-portrait::before {
+            content: '';
+            position: absolute; top: 0; left: 24px; right: 24px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+            z-index: 2;
+        }
+        .instructor-portrait-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(160deg, #14141a 0%, #0a0a0d 100%);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-end;
+        }
+        .instructor-portrait-silhouette {
+            width: 75%; opacity: 0.1; margin-bottom: -2px;
+        }
+        .instructor-portrait-glow {
+            position: absolute; bottom: 30%; left: 50%; transform: translateX(-50%);
+            width: 160px; height: 160px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+        }
+        .instructor-portrait-gradient {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
+            background: linear-gradient(to top, #0a0a0d 0%, transparent 100%);
+            z-index: 1;
+        }
+
+        /* Label badge on portrait */
+        .instructor-portrait-badge {
+            position: absolute; bottom: 16px; left: 14px; right: 14px;
+            z-index: 3;
+            background: rgba(10,10,12,0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .instructor-portrait-badge-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent-bright);
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--accent-bright);
+        }
+        .instructor-portrait-badge-text {
+            font-size: 12px; font-weight: 600; color: var(--text-primary);
+        }
+        .instructor-portrait-badge-sub {
+            font-size: 10px; color: var(--text-muted); font-family: var(--font-en);
+        }
+
+        .instructor-content { padding-top: 0; }
+        .instructor-name { font-size: 30px; font-weight: 800; margin-bottom: 6px; }
+        .instructor-title {
+            font-size: 13px; color: var(--accent-bright); margin-bottom: 24px;
+            font-family: var(--font-en); letter-spacing: 0.02em;
+        }
+        .instructor-bio {
+            font-size: 15px; color: var(--text-secondary);
+            line-height: 1.75; max-width: 540px; margin-bottom: 32px;
+        }
+        .instructor-stats { display: flex; gap: 12px; }
+        .instr-stat {
+            display: flex; flex-direction: column;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 14px 20px;
+            min-width: 90px;
+        }
+        .instr-stat-num { font-size: 22px; font-weight: 800; font-family: var(--font-en); color: var(--text-primary); line-height: 1.2; }
+        .instr-stat-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+        /* ═══ PRICING ═══ */
+        .pricing-section {
+            padding: 96px 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+        }
+        .pricing-section .section-label,
+        .pricing-section .section-title { text-align: center; }
+        .pricing-subtitle {
+            text-align: center; color: var(--text-secondary);
+            font-size: 16px; max-width: 460px; margin: 0 auto 56px;
+        }
+        .pricing-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 16px; align-items: center;
+        }
+        .price-card {
+            background: var(--bg-deep); border: 1px solid var(--border);
+            border-radius: 20px; padding: 36px 28px;
+            position: relative; transition: transform 0.2s, border-color 0.2s;
+        }
+        .price-card:hover { transform: translateY(-4px); }
+        .price-card.featured {
+            border-color: var(--accent-bright);
+            box-shadow: 0 0 60px var(--accent-glow), 0 24px 64px rgba(0,0,0,0.5);
+            transform: scale(1.04);
+            z-index: 1;
+            padding: 44px 28px;
+        }
+        .price-card.featured:hover {
+            transform: scale(1.04) translateY(-4px);
+        }
+        .price-card.featured::before {
+            content: 'პოპულარული';
+            position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+            padding: 4px 18px;
+            background: var(--accent-bright); color: var(--bg-deep);
+            font-size: 11px; font-weight: 700; border-radius: 100px; white-space: nowrap;
+        }
+        .price-tier {
+            font-size: 11px; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;
+            font-family: var(--font-en);
+        }
+        .price-name { font-size: 22px; font-weight: 800; margin-bottom: 20px; }
+        .price-amount { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+        .price-value { font-size: 48px; font-weight: 800; font-family: var(--font-en); line-height: 1; }
+        .price-currency { font-size: 20px; color: var(--text-muted); }
+        .price-note { font-size: 12px; color: var(--text-muted); margin-bottom: 28px; }
+        .price-features {
+            list-style: none; display: flex; flex-direction: column;
+            gap: 12px; margin-bottom: 28px;
+        }
+        .price-features li {
+            display: flex; align-items: flex-start; gap: 10px;
+            font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+        }
+        .price-features li::before { content: '✓'; flex-shrink: 0; color: var(--accent-bright); font-weight: 700; }
+        .price-btn {
+            display: block; width: 100%; padding: 14px;
+            text-align: center; font-family: var(--font-ka);
+            font-weight: 700; font-size: 14px; border-radius: 10px;
+            cursor: pointer; text-decoration: none; transition: all 0.2s; border: none;
+        }
+        .price-btn.primary { background: var(--accent-bright); color: var(--bg-deep); }
+        .price-btn.primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .price-btn.secondary {
+            background: var(--bg-elevated); color: var(--text-primary);
+            border: 1px solid var(--border-light);
+        }
+        .price-btn.secondary:hover { border-color: var(--text-muted); }
+
+        /* ═══ URGENCY ═══ */
+        .urgency-section { padding: 96px 0; }
+        .urgency-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 24px; padding: 72px 64px; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .urgency-card::before {
+            content: '';
+            position: absolute; top: -1px; left: 20%; right: 20%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+        }
+        .urgency-title { font-size: clamp(22px, 2.8vw, 34px); font-weight: 800; margin-bottom: 14px; }
+        .urgency-text {
+            font-size: 16px; color: var(--text-secondary);
+            max-width: 440px; margin: 0 auto 40px;
+        }
+        .countdown { display: flex; justify-content: center; gap: 12px; margin-bottom: 48px; }
+        .countdown-item { display: flex; flex-direction: column; align-items: center; min-width: 80px; }
+        .countdown-num {
+            font-size: 52px; font-weight: 800; font-family: var(--font-en);
+            color: var(--accent-bright); line-height: 1; margin-bottom: 4px;
+        }
+        .countdown-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; }
+        .countdown-sep { font-size: 40px; color: var(--border-light); font-family: var(--font-en); align-self: flex-start; margin-top: 4px; }
+
+        /* ═══ FAQ ═══ */
+        .faq-section { padding: 96px 0; border-top: 1px solid var(--border); }
+        .faq-section .section-label,
+        .faq-section .section-title { text-align: center; }
+        .faq-list { max-width: 680px; margin: 48px auto 0; display: flex; flex-direction: column; gap: 10px; }
+        .faq-item {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; overflow: hidden;
+        }
+        .faq-question {
+            width: 100%; padding: 18px 24px; background: none; border: none;
+            color: var(--text-primary); font-family: var(--font-ka);
+            font-size: 15px; font-weight: 600; text-align: left; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: background 0.2s;
+        }
+        .faq-question:hover { background: var(--bg-elevated); }
+        .faq-icon {
+            font-size: 18px; color: var(--text-muted);
+            transition: transform 0.3s; flex-shrink: 0; margin-left: 16px;
+        }
+        .faq-item.open .faq-icon { transform: rotate(45deg); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s; }
+        .faq-item.open .faq-answer { max-height: 300px; }
+        .faq-answer-inner {
+            padding: 0 24px 18px;
+            font-size: 14px; color: var(--text-secondary); line-height: 1.75;
+        }
+
+        /* ═══ FOOTER ═══ */
+        footer { padding: 48px 0; border-top: 1px solid var(--border); }
+        footer .container {
+            display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 16px;
+        }
+        .footer-left { font-size: 13px; color: var(--text-muted); }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a {
+            font-size: 13px; color: var(--text-muted); text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--text-secondary); }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 56px; }
+            .portrait-wrap { max-width: 400px; margin: 0 auto; }
+            .instructor-grid { grid-template-columns: 1fr; gap: 40px; }
+            .instructor-portrait { width: 220px; }
+        }
+
+        @media (max-width: 768px) {
+            .hero { padding: 120px 0 64px; }
+            .problem-grid { grid-template-columns: 1fr; gap: 48px; }
+            .modules-grid { grid-template-columns: 1fr; border-radius: 16px; }
+            .module-card:nth-child(odd) { border-right: none; }
+            .results-grid { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 380px; margin: 0 auto; }
+            .urgency-card { padding: 48px 24px; }
+            .countdown-num { font-size: 36px; }
+            .countdown-item { min-width: 60px; }
+            .instructor-portrait { margin: 0 auto; }
+            .instructor-content { text-align: center; }
+            .instructor-bio { margin: 0 auto 32px; }
+            .instructor-stats { justify-content: center; }
+            footer .container { flex-direction: column; text-align: center; }
+            .proof-bar .container { flex-direction: column; gap: 24px; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-actions { flex-direction: column; width: 100%; }
+            .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+        }
+
+        /* ═══ SCROLL REVEAL ═══ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; }
+            * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        /* ═══════════════════════════════════════
+           1. FILM GRAIN TEXTURE
+        ═══════════════════════════════════════ */
+        body::after {
+            content: '';
+            position: fixed; inset: 0; z-index: 9999;
+            pointer-events: none;
+            opacity: 0.032;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 180px;
+        }
+
+        /* ═══════════════════════════════════════
+           2. HERO ENTRY ANIMATION
+        ═══════════════════════════════════════ */
+        @keyframes hero-in {
+            from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+            to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+        }
+
+        .hero-badge    { animation: hero-in 0.6s ease both; animation-delay: 0.1s; }
+        .hero h1       { animation: hero-in 0.7s ease both; animation-delay: 0.28s; }
+        .hero-sub      { animation: hero-in 0.7s ease both; animation-delay: 0.44s; }
+        .hero-actions  { animation: hero-in 0.6s ease both; animation-delay: 0.58s; }
+        .hero-visual   { animation: hero-in 0.9s ease both; animation-delay: 0.22s; }
+
+        /* ═══════════════════════════════════════
+           3. MARQUEE STRIP
+        ═══════════════════════════════════════ */
+        .marquee-section {
+            overflow: hidden;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+            background: var(--bg-card);
+            position: relative;
+        }
+
+        .marquee-section::before,
+        .marquee-section::after {
+            content: '';
+            position: absolute; top: 0; bottom: 0; width: 120px; z-index: 2;
+            pointer-events: none;
+        }
+        .marquee-section::before {
+            left: 0;
+            background: linear-gradient(to right, var(--bg-card), transparent);
+        }
+        .marquee-section::after {
+            right: 0;
+            background: linear-gradient(to left, var(--bg-card), transparent);
+        }
+
+        .marquee-track {
+            display: flex; gap: 0;
+            width: max-content;
+            animation: marquee-scroll 28s linear infinite;
+        }
+
+        @keyframes marquee-scroll {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+
+        .marquee-track:hover { animation-play-state: paused; }
+
+        .marquee-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0 32px;
+            font-family: var(--font-en);
+            font-size: 13px; font-weight: 500;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .marquee-item strong {
+            color: var(--accent-bright);
+            font-weight: 700;
+        }
+
+        .marquee-sep {
+            display: inline-block;
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: var(--border-light);
+            flex-shrink: 0;
+        }
+
+        /* ═══════════════════════════════════════
+           4. BUTTON SHINE SWEEP
+        ═══════════════════════════════════════ */
+        .btn-primary,
+        .nav-cta,
+        .price-btn.primary {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::after,
+        .nav-cta::after,
+        .price-btn.primary::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 20%,
+                rgba(255,255,255,0.22) 50%,
+                transparent 80%
+            );
+            transform: skewX(-15deg);
+            transition: left 0.45s ease;
+        }
+
+        .btn-primary:hover::after,
+        .nav-cta:hover::after,
+        .price-btn.primary:hover::after {
+            left: 160%;
+        }
+
+        /* ═══════════════════════════════════════
+           HEADLINE GOLD SHIMMER
+        ═══════════════════════════════════════ */
+        @keyframes gold-shimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position:  200% center; }
+        }
+
+        .line-accent {
+            background: linear-gradient(
+                105deg,
+                var(--accent) 20%,
+                #f5d080 45%,
+                #ffe9a0 50%,
+                #f5d080 55%,
+                var(--accent) 80%
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gold-shimmer 4s linear infinite;
+            animation-delay: 1.2s;
+        }
+
+
+        /* ═══════════════════════════════════════
+           COUNTER ANIMATION
+        ═══════════════════════════════════════ */
+        .result-stat {
+            transition: color 0.2s;
+        }
+
+        /* ═══════════════════════════════════════
+           SECTION DIVIDER
+        ═══════════════════════════════════════ */
+        .section-divider {
+            display: flex; align-items: center; gap: 16px;
+            max-width: 320px; margin: -64px auto;
+            padding: 0 24px;
+            position: relative; z-index: 2;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1; height: 1px;
+            background: linear-gradient(to right, transparent, var(--border-light));
+        }
+
+        .section-divider::after {
+            background: linear-gradient(to left, transparent, var(--border-light));
+        }
+
+        .section-divider-icon {
+            width: 28px; height: 28px;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            background: var(--bg-card);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .section-divider-icon svg {
+            width: 13px; height: 13px;
+            stroke: var(--text-muted); fill: none;
+            stroke-width: 1.8;
+        }
+
+        /* ═══════════════════════════════════════
+           5. DOT GRID BACKGROUND ON HERO
+        ═══════════════════════════════════════ */
+        .hero-dot-grid {
+            position: absolute; inset: 0;
+            pointer-events: none; z-index: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.055) 1px, transparent 1px);
+            background-size: 28px 28px;
+            /* Fade out at edges */
+            mask-image: radial-gradient(ellipse 80% 90% at 50% 40%, black 30%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 40%, black 30%, transparent 100%);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav id="nav">
+    <div class="container">
+        <a href="#" class="nav-logo">Content<span>Formula</span></a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe05HAK455N9iw9BlJi8k6CaD77qrxFujf37b85033E6GFx6w/viewform" target="_blank" rel="noopener" class="nav-cta">შეიძინე კურსი →</a>
+    </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+    <div class="hero-dot-grid"></div>
+    <div class="container">
+        <div class="hero-grid">
+
+            <!-- LEFT: Copy -->
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    რეგისტრაცია ღიაა
+                </div>
+                <h1>
+                    ისწავლე როგორ შექმნა
+                    <span class="line-accent">კონტენტი რომელიც მუშაობს</span>
+                </h1>
+                <p class="hero-sub">
+                    208,000+ გამომწერმა უკვე დაამტკიცა, კონტენტის ფორმულა არსებობს.
+                    ისწავლე გადაღება, მონტაჟი და მონეტიზაცია ნულიდან.
+                </p>
+                <div class="hero-actions">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSe05HAK455N9iw9BlJi8k6CaD77qrxFujf37b85033E6GFx6w/viewform" target="_blank" rel="noopener" class="btn-primary">დაიწყე ახლა →</a>
+                    <a href="#modules" class="btn-secondary">რას ისწავლი?</a>
+                </div>
+            </div>
+
+            <!-- RIGHT: Portrait placeholder -->
+            <div class="hero-visual">
+                <div class="portrait-wrap">
+                    <!-- Photo -->
+                    <img src="misho.png" alt="მიშო კალატოზი" class="portrait-photo">
+                    <div class="portrait-gradient"></div>
+
+                    <!-- Platform tags -->
+                    <div class="portrait-platforms">
+                        <a href="https://www.tiktok.com/@mishokalatozi" target="_blank" rel="noopener" class="portrait-platform-tag">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11" style="flex-shrink:0"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+                            TikTok
+                        </a>
+                        <a href="https://www.youtube.com/@mishokalatozi" target="_blank" rel="noopener" class="portrait-platform-tag">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12" style="flex-shrink:0"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.54 3.5 12 3.5 12 3.5s-7.54 0-9.38.55A3.02 3.02 0 0 0 .5 6.19C0 8.04 0 12 0 12s0 3.96.5 5.81a3.02 3.02 0 0 0 2.12 2.14C4.46 20.5 12 20.5 12 20.5s7.54 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14C24 15.96 24 12 24 12s0-3.96-.5-5.81zM9.75 15.52V8.48L15.5 12l-5.75 3.52z"/></svg>
+                            YouTube
+                        </a>
+                        <a href="https://www.youtube.com/@MishosPodcast" target="_blank" rel="noopener" class="portrait-platform-tag">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" style="flex-shrink:0"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                            Podcast
+                        </a>
+                    </div>
+
+                    <!-- Floating stats overlay -->
+                    <div class="portrait-stats">
+                        <div class="portrait-stats-name">მიშო კალატოზი</div>
+                        <div class="portrait-stats-grid">
+                            <div class="portrait-stat">
+                                <div class="portrait-stat-num">208<span class="a">K</span></div>
+                                <div class="portrait-stat-label">გამომწერი</div>
+                            </div>
+                            <div class="portrait-stat">
+                                <div class="portrait-stat-num">3.2<span class="a">M</span></div>
+                                <div class="portrait-stat-label">ლაიქი</div>
+                            </div>
+                            <div class="portrait-stat">
+                                <div class="portrait-stat-num">36<span class="a">K</span></div>
+                                <div class="portrait-stat-label">მეორე არხი</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══ PROOF BAR ═══ -->
+<section class="proof-bar">
+    <div class="container">
+        <div class="proof-item">
+            <div class="proof-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+            </div>
+            <span><strong>4</strong> სრული მოდული</span>
+        </div>
+        <div class="proof-item">
+            <div class="proof-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <span><strong>24/7</strong> საზოგადოება</span>
+        </div>
+        <div class="proof-item">
+            <div class="proof-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <span><strong>0</strong>-დან კონტენტ კრეატორამდე</span>
+        </div>
+        <div class="proof-item">
+            <div class="proof-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <span>სამუდამო წვდომა</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ MARQUEE ═══ -->
+<div class="marquee-section" aria-hidden="true">
+    <div class="marquee-track">
+        <!-- Set 1 -->
+        <div class="marquee-item"><strong>208K</strong> გამომწერი<span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>3.2M</strong> ლაიქი<span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>TikTok</strong> · YouTube · Podcast<span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>36K</strong> მეორე არხი<span class="marquee-sep"></span></div>
+        <div class="marquee-item">სამუდამო <strong>წვდომა</strong><span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>4</strong> სრული მოდული<span class="marquee-sep"></span></div>
+        <div class="marquee-item">ნულიდან <strong>შემოსავლამდე</strong><span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>24/7</strong> საზოგადოება<span class="marquee-sep"></span></div>
+        <!-- Set 2 — exact duplicate for seamless loop -->
+        <div class="marquee-item"><strong>208K</strong> გამომწერი<span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>3.2M</strong> ლაიქი<span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>TikTok</strong> · YouTube · Podcast<span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>36K</strong> მეორე არხი<span class="marquee-sep"></span></div>
+        <div class="marquee-item">სამუდამო <strong>წვდომა</strong><span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>4</strong> სრული მოდული<span class="marquee-sep"></span></div>
+        <div class="marquee-item">ნულიდან <strong>შემოსავლამდე</strong><span class="marquee-sep"></span></div>
+        <div class="marquee-item"><strong>24/7</strong> საზოგადოება<span class="marquee-sep"></span></div>
+    </div>
+</div>
+
+<!-- ═══ VIDEO SECTION ═══ -->
+<section class="video-section">
+    <div class="container">
+        <div class="video-section-header reveal">
+            <div class="section-label">კურსის პრევიუ</div>
+            <h2 class="video-section-title">ნახე სანამ გადაწყვეტ</h2>
+            <p class="video-section-sub">3 წუთი. ყველაფერი რაც გჭირდება გადაწყვეტილებისთვის</p>
+        </div>
+
+        <div class="video-outer reveal">
+            <div class="video-placeholder" id="videoPlaceholder" role="button" aria-label="Play preview video" tabindex="0">
+                <div class="video-bg"></div>
+                <div class="video-scanlines"></div>
+                <div class="video-glow"></div>
+
+                <button class="video-play-btn" id="videoPlayBtn" aria-label="Play video">
+                    <!-- Play triangle -->
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 3l14 9-14 9V3z"/>
+                    </svg>
+                </button>
+
+                <div class="video-label">Content Formula</div>
+                <div class="video-duration-badge">03:24</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Video modal -->
+<div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-label="Video preview">
+    <div class="video-modal-inner">
+        <button class="video-modal-close" id="videoModalClose" aria-label="Close video">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            დახურვა
+        </button>
+        <!-- Replace src with the actual video embed URL -->
+        <iframe id="videoIframe" src="" title="კურსის პრევიუ" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+</div>
+
+<!-- ═══ PROBLEM / SOLUTION ═══ -->
+<section class="problem-section">
+    <div class="container">
+        <div class="section-label">პრობლემა → გადაწყვეტა</div>
+        <div class="section-title">კონტენტის შექმნა რთული არ არის.<br>უბრალოდ <span class="accent">არავინ გასწავლა სწორად.</span></div>
+        <div class="problem-grid">
+            <div>
+                <ul class="pain-list">
+                    <li><div class="pain-icon bad">✕</div><span>იღებ ვიდეოს, მაგრამ ნახვები არ მოდის</span></li>
+                    <li><div class="pain-icon bad">✕</div><span>არ იცი რა კამერა, შუქი ან პროგრამა გამოიყენო</span></li>
+                    <li><div class="pain-icon bad">✕</div><span>მონტაჟი რთული ჩანს და დრო მიდის</span></li>
+                    <li><div class="pain-icon bad">✕</div><span>არ იცი როგორ გააკეთო კონტენტიდან შემოსავალი</span></li>
+                </ul>
+            </div>
+            <div>
+                <ul class="pain-list">
+                    <li><div class="pain-icon good">✓</div><span>ისწავლი ფორმულას რომელიც ნახვებს იზიდავს</span></li>
+                    <li><div class="pain-icon good">✓</div><span>ზუსტად გეცოდინება რა აღჭურვილობა გჭირდება</span></li>
+                    <li><div class="pain-icon good">✓</div><span>მონტაჟს ისწავლი ნულიდან, დამწყებებისთვის</span></li>
+                    <li><div class="pain-icon good">✓</div><span>ფინანსების მოდული: მონეტიზაცია ნაბიჯ-ნაბიჯ</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"><div class="section-divider-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div></div>
+
+<!-- ═══ MODULES ═══ -->
+<section class="modules-section" id="modules">
+    <div class="container">
+        <div class="section-label">კურიკულუმი</div>
+        <div class="section-title">4 მოდული. ნულიდან შემოსავლამდე.</div>
+        <p class="section-subtitle">ყველა ვიდეო-გაკვეთილზე სამუდამო წვდომა + განახლებადი მასალა</p>
+        <div class="modules-grid">
+            <div class="module-card reveal">
+                <span class="module-number">01</span>
+                <div class="module-icon">
+                    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div class="module-title">კონტენტის საფუძვლები</div>
+                <div class="module-desc">რა არის კარგი კონტენტი, როგორ იპოვო შენი ნიშა და რა ხდის ვიდეოს ვირუსულს.</div>
+                <div class="module-topics">
+                    <span class="module-tag">Niche</span>
+                    <span class="module-tag">Strategy</span>
+                    <span class="module-tag">Planning</span>
+                </div>
+            </div>
+            <div class="module-card reveal">
+                <span class="module-number">02</span>
+                <div class="module-icon">
+                    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.069A1 1 0 0 1 21 8.82v6.36a1 1 0 0 1-1.447.889L15 14"/><rect x="1" y="6" width="15" height="12" rx="2"/></svg>
+                </div>
+                <div class="module-title">როგორ გადაიღოთ ვიდეო</div>
+                <div class="module-desc">კამერა, განათება, კომპოზიცია — ყველაფერი რაც გჭირდება პროფესიონალური ვიდეოსთვის.</div>
+                <div class="module-topics">
+                    <span class="module-tag">Camera</span>
+                    <span class="module-tag">Lighting</span>
+                    <span class="module-tag">Audio</span>
+                </div>
+            </div>
+            <div class="module-card reveal">
+                <span class="module-number">03</span>
+                <div class="module-icon">
+                    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><path d="M1 8a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8z"/></svg>
+                </div>
+                <div class="module-title">ვიდეო მონტაჟი</div>
+                <div class="module-desc">დამწყებებისთვის — პროგრამის არჩევიდან ექსპორტამდე, პრაქტიკული გაკვეთილები.</div>
+                <div class="module-topics">
+                    <span class="module-tag">Editing</span>
+                    <span class="module-tag">Effects</span>
+                    <span class="module-tag">Export</span>
+                </div>
+            </div>
+            <div class="module-card reveal">
+                <span class="module-number">04</span>
+                <div class="module-icon">
+                    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="module-title">ფინანსები და მონეტიზაცია</div>
+                <div class="module-desc">როგორ გააკეთო კონტენტიდან რეალური შემოსავალი — სპონსორები, პროდუქტები.</div>
+                <div class="module-topics">
+                    <span class="module-tag">Revenue</span>
+                    <span class="module-tag">Sponsors</span>
+                    <span class="module-tag">Brand Deals</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ RESULTS ═══ -->
+<section class="results-section">
+    <div class="container">
+        <div class="section-label">შედეგები</div>
+        <div class="section-title">მიშოს ციფრები თავად საუბრობს</div>
+        <p class="results-highlight">ეს არ არის თეორია, ეს არის რეალური გამოცდილება 200,000+ მიმდევრიანი კრეატორისგან</p>
+        <div class="results-grid">
+            <div class="result-card reveal">
+                <div class="result-stat">208K+</div>
+                <div class="result-desc">მიმდევარი TikTok-ზე მთავარ არხზე</div>
+            </div>
+            <div class="result-card reveal">
+                <div class="result-stat">3.2M</div>
+                <div class="result-desc">ჯამური ლაიქი კონტენტზე</div>
+            </div>
+            <div class="result-card reveal">
+                <div class="result-stat">2</div>
+                <div class="result-desc">წარმატებული არხი პარალელურად</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"><div class="section-divider-icon"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div>
+
+<!-- ═══ INSTRUCTOR ═══ -->
+<section class="instructor-section">
+    <div class="container">
+        <div class="instructor-grid">
+
+            <!-- Tall portrait placeholder -->
+            <div class="instructor-portrait">
+                <!-- Photo -->
+                <img src="misho.png" alt="მიშო კალატოზი" class="portrait-photo">
+                <div class="instructor-portrait-gradient"></div>
+                <div class="instructor-portrait-badge">
+                    <div class="instructor-portrait-badge-dot"></div>
+                    <div>
+                        <div class="instructor-portrait-badge-text">მიშო კალატოზი</div>
+                        <div class="instructor-portrait-badge-sub">@mishokalatozi</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="instructor-content">
+                <div class="section-label" style="margin-bottom:16px">ინსტრუქტორი</div>
+                <div class="instructor-name">მიშო კალატოზი</div>
+                <div class="instructor-title">Content Creator · Podcaster · @mishokalatozi</div>
+                <p class="instructor-bio">
+                    კონტენტ კრეატორი, პოდკასტერი და 200,000+ მიმდევრის მქონე ბრენდი.
+                    ამ კურსში მიშო გიზიარებს ზუსტად იმ სტრატეგიას, რომელმაც მას მოუტანა
+                    მილიონობით ნახვა და რეალური შემოსავალი კონტენტიდან.
+                </p>
+                <div class="instructor-stats">
+                    <div class="instr-stat">
+                        <span class="instr-stat-num">208K</span>
+                        <span class="instr-stat-label">TikTok</span>
+                    </div>
+                    <div class="instr-stat">
+                        <span class="instr-stat-num">36K</span>
+                        <span class="instr-stat-label">მეორე არხი</span>
+                    </div>
+                    <div class="instr-stat">
+                        <span class="instr-stat-num">3.2M</span>
+                        <span class="instr-stat-label">ლაიქი</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section class="pricing-section" id="pricing">
+    <div class="container">
+        <div class="section-label">ტარიფები</div>
+        <div class="section-title">აირჩიე შენი პაკეტი</div>
+        <p class="pricing-subtitle">ყველა პაკეტი მოიცავს სამუდამო წვდომას ვიდეო-გაკვეთილებზე</p>
+        <div class="pricing-grid">
+            <!-- BASIC -->
+            <div class="price-card reveal">
+                <div class="price-tier">ტარიფი</div>
+                <div class="price-name">Basic</div>
+                <div class="price-amount">
+                    <span class="price-value">250</span>
+                    <span class="price-currency">₾</span>
+                </div>
+                <div class="price-note">ერთჯერადი გადახდა</div>
+                <ul class="price-features">
+                    <li>მოდული 1 და 2-ის ყველა ვიდეო-გაკვეთილი</li>
+                    <li>სამუდამო წვდომა</li>
+                    <li>განახლებადი სასწავლო მასალა</li>
+                </ul>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSe05HAK455N9iw9BlJi8k6CaD77qrxFujf37b85033E6GFx6w/viewform" target="_blank" rel="noopener" class="price-btn secondary">ყიდვა</a>
+            </div>
+
+            <!-- STANDARD — FEATURED -->
+            <div class="price-card featured reveal">
+                <div class="price-tier">ტარიფი</div>
+                <div class="price-name">Standard</div>
+                <div class="price-amount">
+                    <span class="price-value">490</span>
+                    <span class="price-currency">₾</span>
+                </div>
+                <div class="price-note">ერთჯერადი გადახდა</div>
+                <ul class="price-features">
+                    <li>ყველა 4 მოდულის ვიდეო-გაკვეთილები</li>
+                    <li>24/7 საკომუნიკაციო ჩატი მონაწილეებთან</li>
+                    <li>პირდაპირი კავშირი ავტორთან</li>
+                    <li>განახლებადი სასწავლო მასალა</li>
+                    <li>სამუდამო წვდომა</li>
+                </ul>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSe05HAK455N9iw9BlJi8k6CaD77qrxFujf37b85033E6GFx6w/viewform" target="_blank" rel="noopener" class="price-btn primary">ყიდვა →</a>
+            </div>
+
+            <!-- VIP -->
+            <div class="price-card reveal">
+                <div class="price-tier">ტარიფი</div>
+                <div class="price-name">VIP</div>
+                <div class="price-amount">
+                    <span class="price-value">2,900</span>
+                    <span class="price-currency">₾</span>
+                </div>
+                <div class="price-note">ლიმიტირებული ადგილები</div>
+                <ul class="price-features">
+                    <li>ყველა 4 მოდულის ვიდეო-გაკვეთილები</li>
+                    <li>24/7 საკომუნიკაციო ჩატი + ავტორთან კავშირი</li>
+                    <li>განახლებადი სასწავლო მასალა</li>
+                    <li>ქეისების განხილვა</li>
+                    <li>1:1 ინდივიდუალური კონსულტაცია</li>
+                    <li>სამუდამო წვდომა</li>
+                </ul>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSe05HAK455N9iw9BlJi8k6CaD77qrxFujf37b85033E6GFx6w/viewform" target="_blank" rel="noopener" class="price-btn secondary">რეგისტრაცია →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ URGENCY ═══ -->
+<section class="urgency-section">
+    <div class="container">
+        <div class="urgency-card">
+            <div class="urgency-title">შეთავაზება <span class="accent">შეზღუდულია</span></div>
+            <p class="urgency-text">რეგისტრაცია იხურება 14 დღეში. ნუ გადადებ — დაიწყე კონტენტის შექმნა დღესვე.</p>
+            <div class="countdown" id="countdown">
+                <div class="countdown-item">
+                    <span class="countdown-num" id="cd-days">14</span>
+                    <span class="countdown-label">დღე</span>
+                </div>
+                <span class="countdown-sep">:</span>
+                <div class="countdown-item">
+                    <span class="countdown-num" id="cd-hours">00</span>
+                    <span class="countdown-label">საათი</span>
+                </div>
+                <span class="countdown-sep">:</span>
+                <div class="countdown-item">
+                    <span class="countdown-num" id="cd-mins">00</span>
+                    <span class="countdown-label">წუთი</span>
+                </div>
+                <span class="countdown-sep">:</span>
+                <div class="countdown-item">
+                    <span class="countdown-num" id="cd-secs">00</span>
+                    <span class="countdown-label">წამი</span>
+                </div>
+            </div>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSe05HAK455N9iw9BlJi8k6CaD77qrxFujf37b85033E6GFx6w/viewform" target="_blank" rel="noopener" class="btn-primary">შეიძინე კურსი →</a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="faq-section">
+    <div class="container">
+        <div class="section-label">FAQ</div>
+        <div class="section-title">ხშირად დასმული კითხვები</div>
+        <div class="faq-list">
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>რამდენ ხანს მექნება წვდომა კურსზე?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">სამუდამოდ. ერთხელ იყიდი და სამუდამო წვდომა გექნება ყველა ვიდეო-გაკვეთილზე, მათ შორის მომავალ განახლებებზე.</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>დამწყებისთვის არის თუ გამოცდილისთვის?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">კურსი ნულიდან იწყება — კამერის არჩევიდან მონეტიზაციამდე. თუ უკვე ქმნი კონტენტს, Standard ან VIP პაკეტი დაგეხმარება შემდეგ დონეზე გადასვლაში.</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>რა განსხვავებაა პაკეტებს შორის?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Basic გაძლევს პირველ 2 მოდულს. Standard — ყველა 4 მოდულს + 24/7 ჩატს ავტორთან. VIP — ყველაფერს + 1:1 ინდივიდუალურ კონსულტაციას და ქეისების განხილვას.</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>როგორ მივიღო წვდომა გადახდის შემდეგ?</span>
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">გადახდისთანავე მიიღებ წვდომას ყველა მასალაზე. ინსტრუქცია გამოგეგზავნება ელ-ფოსტაზე.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+    <div class="container">
+        <div class="footer-left">© 2026 ContentFormula. ყველა უფლება დაცულია.</div>
+        <div class="footer-links">
+            <a href="mailto:support@contentformula.ge">support@contentformula.ge</a>
+            <a href="#">კონფიდენციალურობა</a>
+            <a href="#">ოფერტა</a>
+        </div>
+    </div>
+</footer>
+
+
+<script>
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Countdown — 14 days from now
+    const deadline = new Date();
+    deadline.setDate(deadline.getDate() + 14);
+    function updateCountdown() {
+        const diff = deadline - new Date();
+        if (diff <= 0) {
+            ['cd-days','cd-hours','cd-mins','cd-secs'].forEach(id => document.getElementById(id).textContent = '00');
+            return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('cd-days').textContent  = String(d).padStart(2,'0');
+        document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+        document.getElementById('cd-mins').textContent  = String(m).padStart(2,'0');
+        document.getElementById('cd-secs').textContent  = String(s).padStart(2,'0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.parentElement;
+            const wasOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+            if (!wasOpen) item.classList.add('open');
+        });
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            const target = document.querySelector(a.getAttribute('href'));
+            if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        });
+    });
+
+    // Video modal
+    // NOTE: Replace VIDEO_URL below with the actual embed URL (e.g. YouTube embed)
+    const VIDEO_URL = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1';
+    const modal     = document.getElementById('videoModal');
+    const iframe    = document.getElementById('videoIframe');
+    const playBtn   = document.getElementById('videoPlayBtn');
+    const placeholder = document.getElementById('videoPlaceholder');
+    const closeBtn  = document.getElementById('videoModalClose');
+
+    function openVideo() {
+        iframe.src = VIDEO_URL;
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeVideo() {
+        modal.classList.remove('open');
+        iframe.src = '';
+        document.body.style.overflow = '';
+    }
+
+    playBtn.addEventListener('click', openVideo);
+    placeholder.addEventListener('click', openVideo);
+    placeholder.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVideo(); } });
+    closeBtn.addEventListener('click', closeVideo);
+    modal.addEventListener('click', e => { if (e.target === modal) closeVideo(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVideo(); });
+
+
+    // Animated counters
+    const counters = [
+        { el: document.querySelector('.results-grid .result-card:nth-child(1) .result-stat'), target: 208, suffix: 'K+', decimals: 0 },
+        { el: document.querySelector('.results-grid .result-card:nth-child(2) .result-stat'), target: 3.2, suffix: 'M',  decimals: 1 },
+        { el: document.querySelector('.results-grid .result-card:nth-child(3) .result-stat'), target: 2,   suffix: '',   decimals: 0 },
+    ];
+
+    function animateCounter(el, target, suffix, decimals) {
+        const duration = 1600;
+        const start = performance.now();
+        function step(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const ease = 1 - Math.pow(1 - progress, 3);
+            const value = (target * ease).toFixed(decimals);
+            el.textContent = value + suffix;
+            if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const match = counters.find(c => c.el === entry.target);
+                if (match) animateCounter(match.el, match.target, match.suffix, match.decimals);
+                counterObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    counters.forEach(c => { if (c.el) counterObserver.observe(c.el); });
+
+    // Scroll reveal
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+</script>
+
+</body>
+</html>
